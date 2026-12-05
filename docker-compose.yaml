@@ -15,7 +15,7 @@ services:
       - PING_INT=${PING_INT}
       - PING_TMT=${PING_TMT}
     volumes:
-      - ./overseer:/Overseer:ro
+      - ./overseer/OSN:/OSN:ro
       - ./docker-apache/web/private/certs/root:/certs/root:ro
       - ./docker-apache/web/private/certs/overseer:/certs/overseer:ro
     expose:
