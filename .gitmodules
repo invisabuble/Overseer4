@@ -1,3 +1,9 @@
 [submodule "docker-apache"]
 	path = docker-apache
 	url = https://github.com/invisabuble/docker-apache.git
+[submodule "docker/Overseer4"]
+	path = docker/Overseer4
+	url = https://github.com/invisabuble/Overseer4.git
+[submodule "docker/docker-apache"]
+	path = docker/docker-apache
+	url = https://github.com/invisabuble/docker-apache.git

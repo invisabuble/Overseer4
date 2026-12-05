@@ -5,8 +5,8 @@ services:
     container_name: Overseer
     image: overseer:latest
     build:
-      context: .
-      dockerfile: ./overseer/overseer.dockerfile
+      context: ./docker
+      dockerfile: docker-overseer/overseer.dockerfile
     env_file:
       - ./.env
     environment:
@@ -15,9 +15,9 @@ services:
       - PING_INT=${PING_INT}
       - PING_TMT=${PING_TMT}
     volumes:
-      - ./overseer/OSN:/OSN:ro
-      - ./docker-apache/web/private/certs/root:/certs/root:ro
-      - ./docker-apache/web/private/certs/overseer:/certs/overseer:ro
+      - ./volumes/overseer:/Overseer:ro
+      - ./docker/docker-apache/web/private/certs/root:/certs/root:ro
+      - ./docker/docker-apache/web/private/certs/overseer:/certs/overseer:ro
     expose:
       - "${OSN_PORT}"
     ports:
@@ -32,14 +32,14 @@ services:
     container_name: Overseer_FE
     image: overseer_fe:latest
     build:
-      context: .
-      dockerfile: ./docker-apache/apache.dockerfile
+      context: ./docker
+      dockerfile: docker-apache/apache.dockerfile
     env_file:
       - ./.env
-      - ./docker-apache/apache.env 
+      - ./docker/docker-apache/apache.env
     volumes:
-      - ./docker-apache/web/private/certs/root:/certs/root:ro
-      - ./docker-apache/web/private/certs/apache:/certs/apache:ro
+      - ./docker/docker-apache/web/private/certs/root:/certs/root:ro
+      - ./docker/docker-apache/web/private/certs/apache:/certs/apache:ro
     ports:
       - "80:80"
       - "443:443"
