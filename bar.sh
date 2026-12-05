@@ -24,7 +24,7 @@ function port_check () {
 
 # Source and automatically export all values in the .env files.
 set -a
-source ./docker-apache/apache.env
+source ./docker/docker-apache/apache.env
 source ./.env
 set +a 
 
@@ -32,7 +32,7 @@ set +a
 if [[ $1 = "build" ]]; then
 
 	# Check that the apache certificates have been built.
-	./docker-apache/apache_init.sh
+	./docker/docker-apache/apache_init.sh
 
 	# Build the containers.
 	echo -e "\033[01;36mBuilding containers for Overseer...\033[0;0m\n"
