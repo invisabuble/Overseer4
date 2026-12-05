@@ -5,8 +5,8 @@ services:
     container_name: Overseer
     image: overseer:latest
     build:
-      context: ./docker/docker-overseer
-      dockerfile: overseer.dockerfile
+      context: ./docker
+      dockerfile: docker-overseer/overseer.dockerfile
     env_file:
       - ./.env
     environment:
@@ -32,8 +32,8 @@ services:
     container_name: Overseer_FE
     image: overseer_fe:latest
     build:
-      context: ./docker/docker-apache
-      dockerfile: apache.dockerfile
+      context: ./docker
+      dockerfile: docker-apache/apache.dockerfile
     env_file:
       - ./.env
       - ./docker/docker-apache/apache.env
