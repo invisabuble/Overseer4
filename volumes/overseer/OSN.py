@@ -4,7 +4,7 @@ import signal
 import asyncio
 import websockets
 
-from .OSN_Connection import OSN_Connection as OSNC
+from OSN_Connection import OSN_Connection as OSNC
 
 
 # Stop signal for OSN.
