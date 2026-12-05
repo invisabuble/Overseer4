@@ -1,0 +1,3 @@
+[submodule "docker-apache"]
+	path = docker-apache
+	url = https://github.com/invisabuble/docker-apache.git

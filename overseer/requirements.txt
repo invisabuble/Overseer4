@@ -1,0 +1,5 @@
+websockets
+mysql-connector-python
+bcrypt
+cryptography
+aiomysql
