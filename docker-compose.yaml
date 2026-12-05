@@ -50,8 +50,6 @@ services:
     extra_hosts:
       - "Overseer_FE:127.0.1.1"
       - "overseer.home:${HOST_IP:-127.0.0.1}"
-    command: >
-      sh -c "chown -R www-data:www-data /var/www/overseer/firmware && apache2-foreground"
 
 networks:
   OSN:
