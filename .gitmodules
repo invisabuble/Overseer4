@@ -7,3 +7,9 @@
 [submodule "docker/docker-apache"]
 	path = docker/docker-apache
 	url = https://github.com/invisabuble/docker-apache.git
+[submodule "docker-mysql"]
+	path = docker-mysql
+	url = https://github.com/invisabuble/docker-mysql.git
+[submodule "docker/docker-mysql"]
+	path = docker/docker-mysql
+	url = https://github.com/invisabuble/docker-mysql.git

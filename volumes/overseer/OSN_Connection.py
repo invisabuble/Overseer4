@@ -14,7 +14,7 @@ class OSN_Function :
         # Get details required for the connection
         self.websocket = websocket
         self.path = websocket.request.path
-        self.USER = "TEMP_USERNAME"
+        self.USER = websocket.user
 
         # Generate a random uuid for now.
         self.UUID = str(uuid.uuid4())

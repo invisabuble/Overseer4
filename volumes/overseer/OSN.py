@@ -11,6 +11,14 @@ from OSN_Connection import OSN_Connection as OSNC
 stop_event = None
 
 
+async def Authenticator (websocket, Request) :
+    """
+    Authenticate an incoming connection.
+    """
+    websocket.user = "Overseer_Admin"
+    return None
+
+
 async def OSN_Handler (websocket) :
     """
     Handler method for OSN.
@@ -59,6 +67,7 @@ async def main () :
         HOST,
         PORT,
         ssl=ssl_context,
+        process_request=Authenticator
         ping_interval=PINT,
         ping_timeout =PTOT
     ) as OSN :
