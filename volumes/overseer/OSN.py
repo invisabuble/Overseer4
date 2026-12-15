@@ -27,7 +27,7 @@ async def OSN_Handler (websocket) :
         print(f"Connection {Connection.UUID if Connection else '?'} closed")
 
     except Exception as e :
-        print(f"Error with connection {Connection.UUID if Connection else '?'}")
+        print(f"Error with connection {Connection.UUID if Connection else '?'} : {e}")
 
     # Close the connection.
     finally :
