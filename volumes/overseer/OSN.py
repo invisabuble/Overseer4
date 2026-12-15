@@ -64,6 +64,7 @@ async def main () :
 
     # Create the database connection instance within the connection object
     OSNC.ODB = ODB()
+    await OSNC.ODB.init_connection()
 
     # Start the websocket server.
     async with websockets.serve(
@@ -80,6 +81,7 @@ async def main () :
         await stop_event.wait()
         OSN.close()
         await OSN.wait_closed()
+        await OSNC.ODB.close()
 
         print(f"OSN shutdown successfully.")
 
