@@ -12,8 +12,8 @@ services:
     environment:
       - OSN_HOST=${OSN_HOST}
       - OSN_PORT=${OSN_PORT}
-      - PING_INT=${PING_INT}
-      - PING_TMT=${PING_TMT}
+      - OSN_PINT=${OSN_PINT}
+      - OSN_PTOT=${OSN_PTOT}
     volumes:
       - ./volumes/overseer:/Overseer:ro
       - ./docker/docker-apache/web/private/certs/root:/certs/root:ro
