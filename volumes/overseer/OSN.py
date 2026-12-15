@@ -67,7 +67,7 @@ async def main () :
         HOST,
         PORT,
         ssl=ssl_context,
-        process_request=Authenticator
+        process_request=Authenticator,
         ping_interval=PINT,
         ping_timeout =PTOT
     ) as OSN :
