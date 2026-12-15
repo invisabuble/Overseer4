@@ -86,13 +86,17 @@ class  OSN_Connection (OSN_Function):
         Receive messages from the websocket server.
         """
         async for message in self.websocket :
-            # Save the sent state.
-            self.state = json.loads(message)
+            try:
+                # Save the sent state.
+                self.state = json.loads(message)
 
-            # Forward any messages to all connection objects that share the same user as this connection.            
-            for connection in list(OSN_Connection.Connections.values()) :
-                if connection.USER == self.USER and connection.UUID != self.UUID :
-                    await connection.send(self.state)
+                # Forward any messages to all connection objects that share the same user as this connection.            
+                for connection in list(OSN_Connection.Connections.values()) :
+                    if connection.USER == self.USER and connection.UUID != self.UUID :
+                        await connection.send(self.state)
+
+            except Exception as e:
+                print(f"Could not parse message from {self.UUID} : {message}")
 
 
     async def close (self) :
