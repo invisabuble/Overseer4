@@ -44,6 +44,7 @@ class  OSN_Connection (OSN_Function):
 
     # Object to hold all connection objects.
     Connections = {}
+    ODB = None
 
     def __init__ (self, *args, **kwargs) :
         """

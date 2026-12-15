@@ -5,6 +5,7 @@ import asyncio
 import websockets
 
 from OSN_Connection import OSN_Connection as OSNC
+from OSN_Database import ODB
 
 
 # Stop signal for OSN.
@@ -60,6 +61,9 @@ async def main () :
     PORT = int(os.getenv("OSN_PORT"))
     PINT = int(os.getenv("OSN_PINT"))
     PTOT = int(os.getenv("OSN_PTOT"))
+
+    # Create the database connection instance within the connection object
+    OSNC.ODB = ODB()
 
     # Start the websocket server.
     async with websockets.serve(
