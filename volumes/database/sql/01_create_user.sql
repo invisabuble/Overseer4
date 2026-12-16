@@ -30,9 +30,8 @@ BEGIN
 
     ELSE
 
-        -- Raise a user error (45000) lowest user definable error.
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'User already exists';
+        -- Return an exists message
+        SELECT 'EXISTS' AS message;
 
     END IF;
 END$$
