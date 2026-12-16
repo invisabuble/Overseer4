@@ -1,23 +1,56 @@
 import os
 import ssl
+import hmac
 import signal
 import asyncio
 import websockets
 
+from http import HTTPStatus
+from urllib.parse import urlsplit, parse_qs
+
 from OSN_Connection import OSN_Connection as OSNC
-from OSN_Database import ODB
 
 
 # Stop signal for OSN.
 stop_event = None
 
 
+async def Validate_Connection (connection_dict) :
+    """
+    Validate the passed information within the database.
+    """
+    # Get the passed users secret key.
+    row = await OSNC.ODB.call_procedure("get_user_property", connection_dict["USER"], "secret_key")
+
+    # If the row doesnt get returned then validation fails.
+    if not row or not row[0]:
+        return False
+
+    return hmac.compare_digest(row[0].encode(), connection_dict["KEY"].encode())
+    
+
 async def Authenticator (websocket, Request) :
     """
     Authenticate an incoming connection.
     """
-    websocket.user = "Overseer_Admin"
-    return None
+    parsed = parse_qs(urlsplit(Request.path).query)
+
+    # Get the connection parameters.
+    connection_dict = {}
+        
+    for key in ["USER", "KEY"] :
+        value = parsed.get(key, [None])[0]
+        # Reject the connection if a key/value pair is missing.
+        if not value :
+            return websocket.respond(HTTPStatus.BAD_REQUEST, "Bad path\n")
+        connection_dict[key] = value
+
+    # Validate extracted information and delete the secret key.
+    connection_dict["VALIDATED"] = await Validate_Connection(connection_dict)
+    del connection_dict["KEY"]
+
+    # Save the connection dict inside the websocket.
+    websocket.connection_dict = connection_dict
 
 
 async def OSN_Handler (websocket) :
@@ -62,8 +95,7 @@ async def main () :
     PINT = int(os.getenv("OSN_PINT"))
     PTOT = int(os.getenv("OSN_PTOT"))
 
-    # Create the database connection instance within the connection object
-    OSNC.ODB = ODB()
+    # Initialise the database connection instance within the connection object
     await OSNC.ODB.init_connection()
 
     # Start the websocket server.

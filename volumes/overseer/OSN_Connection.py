@@ -5,6 +5,8 @@ import asyncio
 import websockets
 import contextlib
 
+from OSN_Database import ODB
+
 
 class OSN_Function :
     def __init__ (self, websocket) :
@@ -13,8 +15,10 @@ class OSN_Function :
 
         # Get details required for the connection
         self.websocket = websocket
-        self.path = websocket.request.path
-        self.USER = websocket.user
+
+        # Attach connection information from the websocket to this object.
+        for key, value in websocket.connection_dict.items():
+            setattr(self, key, value)
 
         # Generate a random uuid for now.
         self.UUID = str(uuid.uuid4())
@@ -44,7 +48,7 @@ class  OSN_Connection (OSN_Function):
 
     # Object to hold all connection objects.
     Connections = {}
-    ODB = None
+    ODB = ODB()
 
     def __init__ (self, *args, **kwargs) :
         """
@@ -65,8 +69,9 @@ class  OSN_Connection (OSN_Function):
         """
         # Wrap the sent message in a standard template.
         OSN_Message = {
+            **message,
             "UUID" : self.UUID,
-            **message
+            "VALID" : self.VALIDATED
         }
 
         # Stringify the payload.
