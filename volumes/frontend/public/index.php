@@ -1,13 +1,7 @@
 <?php
 
-// Set to false once login is working, so error details aren't shown to users.
-$DEBUG = true;
-
-if ($DEBUG) {
-    ini_set('display_errors', 1);
-    error_reporting(E_ALL);
-}
-
+ini_set('session.use_strict_mode', 1);
+ini_set('session.use_only_cookies', 1);
 session_set_cookie_params([
     'secure'   => true,
     'httponly' => true,
@@ -17,46 +11,51 @@ session_start();
 
 require '/private/ODB_Util.php';
 
-// Always defined, so the page works on a normal GET as well as a POST.
-$status = "";
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim($_POST['Username'] ?? '');
-    $password = $_POST['Password'] ?? '';
+    $username = $_POST['username'];
+    $password = $_POST['password'];
 
-    try {
-        if (Validate_Login($username, $password)) {
-            session_regenerate_id(true);       // new session ID on login
-            $_SESSION['user'] = $username;
-            $status = "Logged in!";            // later: header('Location: dashboard.php'); exit;
-        } else {
-            $status = "Incorrect login...";
+    if (Validate_Login($username, $password)) {
+        # If the login is valid then retrieve the users key.
+        $user_key = Execute_Procedure("get_user_property", $username, "secret_key");
+        if (!$user_key) {
+            $status = "Unable to retrieve user key.";
+            exit;
         }
-    } catch (Throwable $e) {
-        error_log("Login error: " . $e->getMessage());
-        $status = $DEBUG ? "Error: " . $e->getMessage() : "Something went wrong, please try again.";
+
+        # Store the required variables in the session.
+        $_SESSION['USER'] = $username;
+        $_SESSION['KEY']  = $user_key;
+
+        header('Location: dashboard.php');
+        exit;
+
+    } else {
+        $status = "Incorrect login...";
     }
 }
 
 ?>
+
 <!DOCTYPE html>
-<html lang="en">
+<hmtl>
 <head>
-    <meta charset="utf-8">
     <title>Overseer4</title>
-    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/Overseer.css">
 </head>
 <body>
 
-    <form method="post">
-        <input type="text" name="Username" placeholder="Username" autocomplete="username" required>
-        <input type="password" name="Password" placeholder="Password" autocomplete="current-password" required>
+    <form method="POST" action="index.php">
+        <input type="text" name="username" placeholder="Username">
+        <input type="text" name="password" placeholder="Password">
         <button type="submit">Login</button>
     </form>
 
-    <?php if ($status !== ""): ?>
-        <p><?= htmlspecialchars($status) ?></p>
-    <?php endif; ?>
+    <span style="color:white;">
+        <?php if (isset($status)): ?>
+            <span class="_font"><?= htmlspecialchars($status) ?></span>  
+        <?php endif; ?>
+    </span>
 
 </body>
 </html>
