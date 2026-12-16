@@ -1,14 +1,15 @@
 <?php
 
-$host = $_ENV["DB_NAME"] . "_DB";
-$db   = $_ENV["DB_NAME"];
-$user = $_ENV["DB_NAME"];
-$pass = $_ENV["MASTER_PASSWORD"];
+// getenv() always sees the container's environment; $_ENV is often empty in PHP images.
+$host = getenv("DB_NAME") . "_DB";
+$db   = getenv("DB_NAME");
+$user = getenv("DB_NAME");
+$pass = getenv("MASTER_PASSWORD");
 
 // Paths inside the container where the certificates are mounted
-$ssl_ca   = "/certs/root/SSL-root.crt";       // Root CA
-$ssl_cert = "/certs/apache/apache-client.crt";       // Overseer client certificate
-$ssl_key  = "/certs/apache/apache-client.key";       // Overseer client private key
+$ssl_ca   = "/certs/root/SSL-root.crt";            // Root CA
+$ssl_cert = "/certs/apache/apache-client.crt";     // Overseer client certificate
+$ssl_key  = "/certs/apache/apache-client.key";     // Overseer client private key
 
 $options = [
     PDO::MYSQL_ATTR_SSL_CA   => $ssl_ca,
@@ -18,6 +19,9 @@ $options = [
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
 ];
 
+$OS_DB = null;
+$OS_DB_ERROR = null;
+
 try {
     $OS_DB = new PDO(
         "mysql:host=$host;dbname=$db;charset=utf8",
@@ -26,14 +30,19 @@ try {
         $options
     );
 } catch (PDOException $e) {
-    $Err = "Could not connect to MySQL over SSL: " . $e->getMessage();
-    header("Location: issue.php?issue=" . urlencode($Err));
+    // Don't redirect here: keep the error so the calling page can show it.
+    $OS_DB_ERROR = $e->getMessage();
+    error_log("DB connection failed: " . $OS_DB_ERROR);
 }
 
 
 function Execute_Procedure ($procedure, ...$args) {
     # Execute a stored procedure within the database.
-    global $OS_DB;
+    global $OS_DB, $OS_DB_ERROR;
+
+    if ($OS_DB === null) {
+        throw new RuntimeException("No database connection: " . $OS_DB_ERROR);
+    }
 
     # Generate the CALL query.
     $placeholders = implode(', ', array_fill(0, count($args), '?'));
@@ -42,21 +51,25 @@ function Execute_Procedure ($procedure, ...$args) {
     # Execute the constructed query.
     $stmt = $OS_DB->prepare($query);
     $stmt->execute($args);
-    return $stmt;
+    $row  = $stmt->fetch(PDO::FETCH_ASSOC);
+    $stmt->closeCursor();
+    
+    return $row;
 }
 
 
 function Validate_Login ($username, $password) {
     # Return True if the username and password are valid, False otherwise.
-    global $db;
 
     # Get the users hash from the database.
-    $stmt = Execute_Procedure("get_user_property", $username, "password_hash");
-    $stored_hash = $stmt->fetch(PDO::FETCH_ASSOC);
+    $row = Execute_Procedure("get_user_property", $username, "password_hash");
+
+    # The procedure returns one column; take it whatever it is called.
+    $stored_hash = $row ? reset($row) : null;
+    if (!$stored_hash) {return False;}
 
     # Validate the password hash.
-    if (!$stored_hash) {return False;}
-    return password_verify($password, $stored_hash['password_hash']);
+    return password_verify($password, $stored_hash);
 }
 
 
