@@ -63,15 +63,15 @@ class  OSN_Connection (OSN_Function):
         OSN_Connection.Connections[self.UUID] = self
 
 
-    async def send (self, message) :
+    async def send (self, message, sender) :
         """
         Send a message across the OSN.
         """
         # Wrap the sent message in a standard template.
         OSN_Message = {
             **message,
-            "UUID" : self.UUID,
-            "VALID" : self.VALIDATED
+            "UUID" : sender.UUID,
+            "VALID" : sender.VALIDATED
         }
 
         # Stringify the payload.
@@ -99,7 +99,7 @@ class  OSN_Connection (OSN_Function):
                 # Forward any messages to all connection objects that share the same user as this connection.            
                 for connection in list(OSN_Connection.Connections.values()) :
                     if connection.USER == self.USER and connection.UUID != self.UUID :
-                        await connection.send(self.state)
+                        await connection.send(self.state, self)
 
             except Exception as e:
                 print(f"Could not parse message from {self.UUID} : {message}")
