@@ -10,6 +10,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (Validate_Login($username, $password)) {
         echo "Logged in!";
+    } else {
+        echo "Incorrect login..."
     }
 }
 
