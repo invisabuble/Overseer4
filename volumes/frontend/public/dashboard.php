@@ -17,8 +17,7 @@ if (!isset($_SESSION['USER'])) {
 }
 
 # If we get here then we're successfully logged in. Create an access token for wss access.
-$row = Execute_Procedure("generate_token", $_SESSION['USER'], 30);
-$token = $row['token'];
+$token = Generate_Token();
 
 ?>
 <html>
@@ -27,6 +26,12 @@ $token = $row['token'];
         <title>Overseer 4 | Dashboard</title>
     </head>
     <body>
+
+        <span style="color:white;">
+            <?php if (isset($token)): ?>
+                <span class="_font">wscat -c "wss://osn.local/?USER=<?= htmlspecialchars($_SESSION['USER'])?>&TOKEN=<?= htmlspecialchars($token) ?>" --no-check</span>  
+            <?php endif; ?>
+        </span>
 
     </body>
 </html>

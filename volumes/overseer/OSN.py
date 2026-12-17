@@ -18,7 +18,7 @@ async def Validate_Connection (connection_dict) :
     """
     Validate the passed information within the database.
     """
-    # Get the passed users secret key.
+    # Get the passed users token.
     row = await OSNC.ODB.call_procedure("check_token", connection_dict["TOKEN"], connection_dict["USER"])
 
     # If the row doesnt get returned then validation fails.
@@ -33,13 +33,16 @@ async def Authenticator (websocket, Request) :
 
     # Get the connection parameters.
     connection_dict = {}
-        
+    
+    # Pull required information from the path.
     for key in ["USER", "TOKEN"] :
         value = parsed.get(key, [None])[0]
-        # Reject the connection if a key/value pair is missing.
-        if not value :
-            return websocket.respond(HTTPStatus.BAD_REQUEST, "Bad path\n")
         connection_dict[key] = value
+
+    # The only essential property within the path is the USER.
+    # If the user is not present reject the connection.
+    if not connection_dict['USER'] :
+        return websocket.respond(HTTPStatus.BAD_REQUEST, "Bad path\n")
 
     # Validate extracted information and delete the secret key.
     connection_dict["VALIDATED"] = await Validate_Connection(connection_dict)

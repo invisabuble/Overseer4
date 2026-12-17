@@ -73,4 +73,11 @@ function Validate_Login ($username, $password) {
 }
 
 
+function Generate_Token () {
+    # Generate a token for the sessions user.
+    $row = Execute_Procedure("generate_token", $_SESSION['USER'], 30);
+    return $row['token'];
+}
+
+
 ?>
