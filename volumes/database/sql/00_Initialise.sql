@@ -16,13 +16,12 @@ CREATE TABLE Overseer_users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-/* Create the device table */
+/* Create the OSN tokens table */
 
-CREATE TABLE Overseer_devices (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    verified VARCHAR(255),
-    device_name VARCHAR(255),
-    parent INT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (parent) REFERENCES Overseer_users(id)
+CREATE TABLE IF NOT EXISTS OSN_tokens (
+    token_hash  CHAR(64)    PRIMARY KEY,
+    username    CHAR(64)    NOT NULL,
+    revoked     TINYINT(1)  NOT NULL DEFAULT 0,
+    expiry      DATETIME    NULL,                     -- Expiry reserved for browser connections.
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

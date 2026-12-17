@@ -53,7 +53,7 @@ function Execute_Procedure ($procedure, ...$args) {
     $stmt->execute($args);
     $row  = $stmt->fetch(PDO::FETCH_ASSOC);
     $stmt->closeCursor();
-    
+
     return $row;
 }
 

@@ -16,17 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'];
 
     if (Validate_Login($username, $password)) {
-        # If the login is valid then retrieve the users key.
-        $user_key = Execute_Procedure("get_user_property", $username, "secret_key");
-        if (!$user_key) {
-            $status = "Unable to retrieve user key.";
-            exit;
-        }
-
-        # Store the required variables in the session.
+        # If the login is valid then store the required variables in the session and log the user in.
         $_SESSION['USER'] = $username;
-        $_SESSION['KEY']  = $user_key;
-
         header('Location: dashboard.php');
         exit;
 

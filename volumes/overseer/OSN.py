@@ -1,6 +1,5 @@
 import os
 import ssl
-import hmac
 import signal
 import asyncio
 import websockets
@@ -20,13 +19,10 @@ async def Validate_Connection (connection_dict) :
     Validate the passed information within the database.
     """
     # Get the passed users secret key.
-    row = await OSNC.ODB.call_procedure("get_user_property", connection_dict["USER"], "secret_key")
+    row = await OSNC.ODB.call_procedure("check_token", connection_dict["TOKEN"], connection_dict["USER"])
 
     # If the row doesnt get returned then validation fails.
-    if not row or not row[0]:
-        return False
-
-    return hmac.compare_digest(row[0].encode(), connection_dict["KEY"].encode())
+    return bool(row)
     
 
 async def Authenticator (websocket, Request) :
@@ -38,7 +34,7 @@ async def Authenticator (websocket, Request) :
     # Get the connection parameters.
     connection_dict = {}
         
-    for key in ["USER", "KEY"] :
+    for key in ["USER", "TOKEN"] :
         value = parsed.get(key, [None])[0]
         # Reject the connection if a key/value pair is missing.
         if not value :
@@ -47,7 +43,7 @@ async def Authenticator (websocket, Request) :
 
     # Validate extracted information and delete the secret key.
     connection_dict["VALIDATED"] = await Validate_Connection(connection_dict)
-    del connection_dict["KEY"]
+    del connection_dict["TOKEN"]
 
     # Save the connection dict inside the websocket.
     websocket.connection_dict = connection_dict
