@@ -22,7 +22,7 @@ $token = Generate_Token();
 ?>
 <html>
     <head>
-        <script src="js/Overseer.js"></script>
+        <script type="module" src="js/Overseer.js"></script>
         <link rel="stylesheet" href="css/Overseer.css">
         <title>Overseer 4 | Dashboard</title>
     </head>
