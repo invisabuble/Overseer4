@@ -10,9 +10,12 @@ CREATE PROCEDURE check_token(
 )
 BEGIN
 
+    -- Hash the passed token
+    SET @token_hash = SHA2(p_token, 256);
+
     SELECT username
     FROM OSN_tokens
-    WHERE token_hash = p_token
+    WHERE token_hash = @token_hash
         AND username = p_username
         AND revoked = 0
         AND (expiry IS NULL OR expiry > NOW());  -- Check the token is valid and not expired.
