@@ -1,11 +1,7 @@
 import { OSN_Client } from "./OSN.js";
+import { Components } from "./Components.js";
 
-// Get the host location of the frontend.
-// This same location is also the host of the WSS.
-var OSN_host = window.location.origin;
-const ipAddressRegex = /(?<=https?:\/\/).*/g;
-window.OSN_host = OSN_host.match(ipAddressRegex);
-
-
-window.OSN_Client = OSN_Client;
-
+export function start_OSN ({ user, token }) {
+    window.OSN_Client = OSN_Client;
+    window.OSN_Client.connect(8765, user, token);
+}

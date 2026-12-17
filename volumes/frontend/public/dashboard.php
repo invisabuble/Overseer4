@@ -22,7 +22,6 @@ $token = Generate_Token();
 ?>
 <html>
     <head>
-        <script type="module" src="js/Overseer.js"></script>
         <link rel="stylesheet" href="css/Overseer.css">
         <title>Overseer 4 | Dashboard</title>
     </head>
@@ -34,13 +33,12 @@ $token = Generate_Token();
             <?php endif; ?>
         </span>
 
-        <script>
-            const session_host    = <?= json_encode($_SERVER['SERVER_ADDR']) ?>;
-            const session_user = <?= json_encode($_SESSION['USER']) ?>;
-            const session_token = <?= json_encode($token) ?>;
+        <script type="module">
+            
+            import { start_OSN } from "./js/Overseer.js";
 
-            window.OSN_Client.connect(session_host, 8765, session_user, session_token);
-        
+            start_OSN({ user: <?= json_encode($_SESSION['USER']) ?>, token: <?= json_encode($token) ?> });
+
         </script>
 
     </body>

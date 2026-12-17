@@ -2,9 +2,9 @@ class OSN_client {
     constructor () {}
 
     // Connection initiated via PHP on dashboard.
-    connect (Host, Port, User, Token) {
+    connect (Port, User, Token) {
         // Construct the connection url from passed parameters.
-        var connection_url = `wss:\\${Host}:${Port}/?USER=${User}&TOKEN=${Token}`;
+        var connection_url = `wss:\\${location.hostname}:${Port}/?USER=${User}&TOKEN=${Token}`;
         this.wss = new WebSocket(connection_url);
 
         this.wss.onopen = () => {
