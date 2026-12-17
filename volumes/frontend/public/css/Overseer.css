@@ -1,3 +1,42 @@
+:root {
+    --gap: 10px;
+}
+
 body {
     background: #333;
 }
+
+.f_disp {
+    display: flex;
+    gap: var(--gap);
+}
+
+.OS_Text {
+    color: white;
+    font-family: poppins;
+}
+
+form {
+    flex-direction: column;
+}
+
+login {
+    width: 400px;
+    background: rgba(0,0,0,0.1);
+    flex-direction: column;
+    justify-content: center;
+}
+
+logo {
+    justify-content: space-between;
+    align-items: center;
+}
+
+logo_icon {
+    width: 60px;
+}
+
+logo_text {
+    font-size: 50px;
+}
+

@@ -36,17 +36,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
-    <form method="POST" action="index.php">
-        <input type="text" name="username" placeholder="Username">
-        <input type="text" name="password" placeholder="Password">
-        <button type="submit">Login</button>
-    </form>
+    <login>
 
-    <span style="color:white;">
-        <?php if (isset($status)): ?>
-            <span class="_font"><?= htmlspecialchars($status) ?></span>  
-        <?php endif; ?>
-    </span>
+        <logo>
+            <logo_icon>
+                <img src="svg/eye.svg">
+            </logo_icon>
+            <logo_text>Overseer</logo_text>
+        </logo>
+
+        <form method="POST" action="index.php">
+            <input type="text" name="username" placeholder="Username">
+            <input type="text" name="password" placeholder="Password">
+            <button type="submit">Login</button>
+        </form>
+
+        <span style="color:white;">
+            <?php if (isset($status)): ?>
+                <span class="_font"><?= htmlspecialchars($status) ?></span>  
+            <?php endif; ?>
+        </span>
+
+    </login>
 
 </body>
 </html>
