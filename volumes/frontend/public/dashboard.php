@@ -34,11 +34,8 @@ $token = Generate_Token();
         </span>
 
         <script type="module">
-            
             import { start_OSN } from "./js/Overseer.js";
-
             start_OSN({ user: <?= json_encode($_SESSION['USER']) ?>, token: <?= json_encode($token) ?> });
-
         </script>
 
     </body>

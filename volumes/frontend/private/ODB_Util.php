@@ -80,4 +80,28 @@ function Generate_Token () {
 }
 
 
+function Set_Remember_Token () {
+    // Set a remember token in the browser and the database for automatic login when accessed over https.
+    $expiry = 60 * 60 * 24 *30;
+    $row = Execute_Procedure("set_remember_token", $_SESSION['USER'], $expiry);
+    
+    // Set the remember token in the browser only if using https.
+    $secure = isset($_SERVER['HTTPS']);
+    setcookie('remember_token', $row['r_token'], [
+        'expires' => time() + $expiry,
+        'path' => '/',
+        'secure' => $secure,
+        'httponly' => true,
+        'samesite' => 'Strict'
+    ]);
+    setcookie('USER', $_SESSION['USER'], [
+        'expires' => time() + $expiry,
+        'path' => '/',
+        'secure' => $secure,
+        'httponly' => true,
+        'samesite' => 'Strict'
+    ]);
+}
+
+
 ?>

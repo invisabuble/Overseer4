@@ -11,6 +11,17 @@ session_start();
 
 require '/private/ODB_Util.php';
 
+// Check if a remember token has been set.
+if (isset($_COOKIE['remember_token'], $_COOKIE['USER'])) {
+    $row = Execute_Procedure('check_remember_token', $_COOKIE['USER'], $_COOKIE['remember_token']);
+
+    if ($row) {
+        $_SESSION['USER'] = $row['username'];
+        header('Location: dashboard.php');
+        exit;
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = $_POST['username'];
     $password = $_POST['password'];
