@@ -1,19 +1,34 @@
 <?php
-session_start(); // Start the session
 
-// Unset all session variables
-$_SESSION = [];
+ini_set('session.use_strict_mode', 1);
+ini_set('session.use_only_cookies', 1);
+session_set_cookie_params([
+    'secure'   => true,
+    'httponly' => true,
+    'samesite' => 'Strict',
+]);
+session_start();
 
-// Destroy the session
-session_destroy();
+require '/private/ODB_Util.php';
 
-// Clear the remember_token cookie
-if (isset($_COOKIE['remember_token'])) {
-    // Set the cookie expiration time to the past
-    setcookie('remember_token', '', time() - 3600, "/");
+// Forget the remember token in the database, while we still know who the user is.
+if (isset($_SESSION['USER'])) {
+    try {
+        Execute_Procedure('clear_remember_token', $_SESSION['USER']);
+    } catch (Throwable $e) {
+        error_log("Logout: could not clear remember token: " . $e->getMessage());
+    }
 }
 
-// Redirect to login page
-header("Location: index.php");
+// Clear the session.
+$_SESSION = [];
+session_destroy();
+
+// Delete both remember cookies in the browser.
+foreach (['remember_token', 'USER'] as $cookie) {
+    setcookie($cookie, '', ['expires' => time() - 3600, 'path' => '/']);
+}
+
+// Back to the login page.
+header('Location: index.php');
 exit;
-?>
