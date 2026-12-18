@@ -18,7 +18,7 @@ if (isset($_COOKIE['remember_token'], $_COOKIE['USER'])) {
     if ($row) {
         session_regenerate_id(true);
         $_SESSION['USER'] = $row['username'];
-        
+
         header('Location: dashboard.php');
         exit;
     }
@@ -58,19 +58,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
-    <login>
+    <login class="f_disp">
 
-        <logo>
+        <logo class="f_disp">
             <logo_icon>
                 <img src="svg/eye.svg">
             </logo_icon>
-            <logo_text>Overseer</logo_text>
+            <logo_text class="OS_Text">Overseer</logo_text>
         </logo>
 
-        <form method="POST" action="index.php">
+        <form method="POST" class="f_disp" action="index.php">
             <input type="text" name="username" placeholder="Username">
             <input type="text" name="password" placeholder="Password">
-            <input type="checkbox" name="remember_me">
+            <label>
+                <input type="checkbox" name="remember_me"> Remember Me
+            </label>
             <button type="submit">Login</button>
         </form>
 
